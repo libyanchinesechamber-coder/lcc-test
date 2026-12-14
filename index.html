@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/lcc-test/">
+
+  <meta charset="UTF-8">
+  <!--
+    The phone's width from the start. Flutter adds its own viewport tag only
+    when it starts, so until then a phone lays the page out 980px wide and
+    the loading screen came out a third of its size on the iPhone
+    (2026-12-14). Flutter removes this tag and adds its own, with the same
+    content, when it starts.
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="libyan_chinese_chamber">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>libyan_chinese_chamber</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!--
+    iPhone Safari zooms the page in when an <input> smaller than 16px gets
+    the focus, and the page's own viewport settings then stop a pinch from
+    zooming back out (integration D14, 2026-12-12). Flutter draws the text
+    itself; the <input> elements it places over the fields are invisible, so
+    their size changes nothing on screen.
+  -->
+  <style>
+    flutter-view input, flutter-view textarea,
+    flt-glass-pane input, flt-glass-pane textarea {
+      font-size: 16px !important;
+    }
+  </style>
+
+  <!--
+    Loading screen while the browser downloads and starts Flutter («النسيج»,
+    agreed by Mahmoud and Muhammad 2026-12-14; 11-ui.md §1 rule 13). Seven
+    threads in the chamber's colours come in from every side, each winds into
+    one ring of the logo's rosette, the rosette folds into the logo, and the
+    logo pulses. On every open, reloads included, the screen fades out once
+    both have happened: the logo has given its first pulse, and Flutter has
+    drawn its first frame («flutter-first-frame»). On a fast connection the
+    whole animation plays and the logo pulses once; on a slow one it keeps
+    pulsing until Flutter draws (Mahmoud, 2026-12-14). No text, so nothing to
+    translate. With «reduce motion» the logo shows still. The design demo is
+    docs/sprints/sprint-01/design/splash-weave-demo.html.
+  -->
+  <style>
+    #lcc-splash {
+      position: fixed; inset: 0; z-index: 9999; overflow: hidden;
+      display: grid; place-items: center;
+      background: #F5F7FA;               /* AppColors.background */
+      transition: opacity 360ms ease-out, transform 360ms ease-out;
+    }
+    #lcc-splash.gone { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    #lcc-splash svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #lcc-splash path { fill: none; stroke-width: 3; stroke-linecap: round; }
+    #lcc-splash .stage { position: relative; width: 240px; height: 240px; display: grid; place-items: center; }
+    #lcc-splash .logo { position: relative; z-index: 2; width: 112px; height: 112px; border-radius: 50%; opacity: 0; }
+    #lcc-splash .ring {
+      position: absolute; width: 120px; height: 120px; border-radius: 50%;
+      border: 2px solid var(--c); opacity: 0;
+    }
+    #lcc-splash.pulsing .ring { animation: lcc-ripple 3.6s cubic-bezier(.2, .6, .35, 1) calc(var(--i) * .9s) infinite; }
+    @keyframes lcc-ripple { 0% { opacity: .8; transform: scale(.9); } 100% { opacity: 0; transform: scale(2.3); } }
+    /* Phone (under 600px): the logo, its rosette and the pulse are 50% bigger,
+       so the logo isn't lost on a small screen (Mahmoud, 2026-12-14). */
+    @media (max-width: 599px) {
+      #lcc-splash .logo { width: 168px; height: 168px; }
+      #lcc-splash .ring { width: 180px; height: 180px; border-width: 2.5px; }
+      #lcc-splash path { stroke-width: 3.8; }
+    }
+    /* Desktop: the logo, its rosette and the pulse are 25% bigger. */
+    @media (min-width: 1024px) {
+      #lcc-splash .logo { width: 140px; height: 140px; }
+      #lcc-splash .ring { width: 150px; height: 150px; border-width: 2.5px; }
+      #lcc-splash path { stroke-width: 3.6; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #lcc-splash { transition: none; }
+      #lcc-splash .logo { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="lcc-splash" aria-hidden="true">
+    <div class="stage">
+      <div class="ring" style="--i:0;--c:#006EBD"></div>
+      <div class="ring" style="--i:1;--c:#DD1D28"></div>
+      <div class="ring" style="--i:2;--c:#343434"></div>
+      <div class="ring" style="--i:3;--c:#17A046"></div>
+      <img class="logo" src="splash-logo.webp" alt="">
+    </div>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById('lcc-splash');
+      var logo = splash.querySelector('.logo');
+      // Leaves only when Flutter has drawn and the logo has given one pulse.
+      var flutterDrawn = false, logoShown = false;
+      function leave() {
+        if (!flutterDrawn || !logoShown || splash.classList.contains('gone')) return;
+        splash.classList.add('gone');
+        setTimeout(function () { splash.remove(); }, 400);
+      }
+      function shown() { logoShown = true; leave(); }
+      window.addEventListener('flutter-first-frame', function () { flutterDrawn = true; leave(); }, { once: true });
+      // Never keep the app waiting long if the animation fails to finish.
+      setTimeout(shown, 5000);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) {
+        logo.style.opacity = 1;
+        shown();
+        return;
+      }
+      // Drawn in screen pixels, so the rosette is the logo's size on every screen.
+      var NS = 'http://www.w3.org/2000/svg';
+      var W = window.innerWidth, H = window.innerHeight;
+      // The logo's size against 112px: phone 168 (1.5), tablet 112, desktop 140 (1.25).
+      var big = window.matchMedia('(max-width: 599px)').matches ? 1.5
+        : window.matchMedia('(min-width: 1024px)').matches ? 1.25 : 1;
+      var cx = W / 2, cy = H / 2, R = 31.2 * big, r = 27.6 * big;
+      var colours = ['#006EBD', '#DD1D28', '#17A046', '#343434', '#006EBD', '#DD1D28', '#17A046'];
+      var ease = 'cubic-bezier(.22, 1, .36, 1)';
+      var svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      var g = document.createElementNS(NS, 'g');
+      g.style.transformOrigin = cx + 'px ' + cy + 'px';
+      svg.appendChild(g);
+      splash.insertBefore(svg, splash.firstChild);
+      var last;
+      for (var k = 0; k < 7; k++) {
+        var a = k * 2 * Math.PI / 7;                      // ring direction, clockwise from the top
+        var ux = Math.sin(a), uy = -Math.cos(a), px = -uy, py = ux;
+        var c = [cx + R * ux, cy + R * uy];               // ring centre
+        var S = [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+        var T = [c[0] - r * Math.cos(a), c[1] - r * Math.sin(a)];
+        var far = Math.hypot(W, H) * .75 + 60, bend = (k % 2 ? 1 : -1) * 90;
+        var F = [S[0] + far * ux + bend * px, S[1] + far * uy + bend * py];
+        var P1 = [S[0] + far * .45 * ux - bend * .6 * px, S[1] + far * .45 * uy - bend * .6 * py];
+        var P2 = [S[0] + 120 * ux, S[1] + 120 * uy];
+        var path = document.createElementNS(NS, 'path');
+        // A thread from off-screen that winds once round its ring.
+        path.setAttribute('d', 'M' + F + ' C' + P1 + ' ' + P2 + ' ' + S +
+          ' A' + r + ' ' + r + ' 0 1 1 ' + T + ' A' + r + ' ' + r + ' 0 1 1 ' + S);
+        path.setAttribute('stroke', colours[k]);
+        g.appendChild(path);
+        var total = path.getTotalLength(), circ = 2 * Math.PI * r;
+        path.style.strokeDasharray = circ + ' ' + (total + circ);
+        path.style.strokeDashoffset = circ;
+        last = path.animate([{ strokeDashoffset: circ }, { strokeDashoffset: circ - total }],
+          { duration: 1500, delay: k * 90, easing: ease, fill: 'forwards' });
+      }
+      // The rosette folds into the logo, then the logo pulses.
+      last.finished.then(function () {
+        g.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(' + (112 * big / (2 * (R + r))) + ')' }],
+          { duration: 700, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'forwards' });
+        logo.animate([{ opacity: 0, transform: 'scale(1.12)' }, { opacity: 1, transform: 'scale(1)' }],
+          { duration: 700, delay: 150, easing: ease, fill: 'forwards' })
+          .finished.then(function () {
+            splash.classList.add('pulsing');
+            setTimeout(shown, 1200);   // the first ring's wave is out (lcc-ripple)
+          }, shown);
+      }, shown);   // rejects only if an animation is cancelled; then the logo counts as shown
+    })();
+  </script>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
