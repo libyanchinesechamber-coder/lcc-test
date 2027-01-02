@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/lcc-test/">
+
+  <meta charset="UTF-8">
+  <!--
+    The phone's width from the start. Flutter adds its own viewport tag only
+    when it starts, so until then a phone lays the page out 980px wide and
+    the loading screen came out a third of its size on the iPhone
+    (2026-12-14). Flutter removes this tag and adds its own, with the same
+    content, when it starts.
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="libyan_chinese_chamber">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>libyan_chinese_chamber</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!--
+    iPhone Safari zooms the page in when an <input> smaller than 16px gets
+    the focus, and the page's own viewport settings then stop a pinch from
+    zooming back out (integration D14, 2026-12-12). Flutter draws the text
+    itself; the <input> elements it places over the fields are invisible, so
+    their size changes nothing on screen.
+  -->
+  <style>
+    flutter-view input, flutter-view textarea,
+    flt-glass-pane input, flt-glass-pane textarea {
+      font-size: 16px !important;
+    }
+  </style>
+<script>
+  (function () {
+    var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!apple) return;
+    var fingerUp = -Infinity;
+    window.addEventListener('pointerup', function (event) {
+      if (event.pointerType === 'touch') fingerUp = performance.now();
+    }, true);
+    window.addEventListener('mousedown', function (event) {
+      var field = document.activeElement;
+      if (performance.now() - fingerUp < 1000 && field && field !== event.target &&
+          /^(INPUT|TEXTAREA)$/.test(field.tagName)) {
+        event.preventDefault();
+      }
+    }, { capture: true, passive: false });
+  })();
+</script>
+
+  <!--
+    Flutter puts a hidden «Enable accessibility» button on the page, and a
+    press on it turns on the screen reader support, which the system no longer
+    has (ADR-023). Without the button nothing turns it on, and the first Tab
+    goes to the page itself.
+  -->
+  <style>
+    flt-semantics-placeholder { display: none !important; }
+  </style>
+
+  <!--
+    While the browser downloads and starts Flutter: the page's own light
+    blue and nothing else, so the first thing seen is the portal's opening,
+    the logo's rings (ADR-020; 11-ui.md §1 rule 13). It leaves as soon as
+    Flutter has drawn its first frame. It replaced «النسيج», the threads and
+    the pulse (2026-12-26): two motions followed each other. A still logo
+    after a second was tried and taken out (Mahmoud, 2026-12-26).
+  -->
+  <style>
+    #lcc-splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(160deg, #FFFFFF 0%, #F4F9FD 55%, #E4F0FA 100%);   /* LookColors.page */
+      transition: opacity 200ms ease-out;
+    }
+    @media (min-width: 1024.02px) {   /* over AuthSize.desktopFrom: LookColors.widePage */
+      #lcc-splash { background: linear-gradient(160deg, #EDF6FD 0%, #DCECF9 55%, #C3DDF3 100%); }
+    }
+    #lcc-splash.gone { opacity: 0; pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) {
+      #lcc-splash { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="lcc-splash" aria-hidden="true"></div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('lcc-splash');
+      splash.classList.add('gone');
+      setTimeout(function () { splash.remove(); }, 250);
+    }, { once: true });
+  </script>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
